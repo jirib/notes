@@ -138,6 +138,31 @@ $ grep -iP '(DeviceID|JCLTo|NickName|PCFileName|filter)' CM353PDF.PPD
 *cupsFilter2: "application/pdf application/vnd.cups-pdf 0 pdftopdf"
 ```
 
+#### CUPS: libcups
+
+To have debugging for `libcups` (eg. `lpstat`), CUPS has to be compiled with `--enable-debug-prints`.
+
+Filtering DNS-SD printers is in 'master', see:
+https://github.com/OpenPrinting/cups/commit/12191d8ba88c5e48360ee49527673b94045e8262
+. This allows filtering via `client.conf(5)` options:
+
+- BrowseDomains none (`CUPS_BROWSE_DOMAINS`)
+- FilterLocation (`CUPS_FILTER_LOCATION`)
+- FilterType (`CUPS_FILTER_TYPE`)
+
+A simulation of DNS-SD printer can be done via `avahi-publish-service` (ideally on a remote system as some CUPS version filter 'local' services out).
+
+```shell
+$ avahi-publish-service "Test-Printer-01" _ipp._tcp 631 \
+    "txtvers=1" \
+    "qtotal=1" \
+    "rp=printers/test" \
+    "pdl=application/pdf" \
+    "note=Room 101" \
+    "color=T" \
+    "duplex=T"
+```
+
 
 #### CUPS: tips
 
